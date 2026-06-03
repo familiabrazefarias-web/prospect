@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vante Group — Prospector de Leads</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;
+    --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+    --text:#f0f0f0;--text2:#888;--text3:#555;
+    --green:#00ff88;--purple:#9b5cff;--yellow:#ffcc00;--red:#ff4466;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-halo{width:36px;height:36px;border-radius:50%;background:conic-gradient(#00ff88,#9b5cff,#ffcc00,#00ff88);display:flex;align-items:center;justify-content:center;}
+  .logo-inner{width:26px;height:26px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text);}
+  .logo-name{font-size:18px;font-weight:600;letter-spacing:-0.5px;}
+  .logo-tag{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;}
+  .badge-city{background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;}
+  .tabs{display:flex;padding:0 32px;border-bottom:1px solid var(--border);background:var(--bg);}
+  .tab{padding:14px 20px;font-size:13px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;font-weight:500;}
+  .tab:hover{color:var(--text2);}
+  .tab.active{color:var(--text);border-bottom-color:var(--green);}
+  .tab-content{display:none;padding:32px;}
+  .tab-content.active{display:block;}
+  .search-bar{display:flex;gap:12px;margin-bottom:28px;flex-wrap:wrap;}
+  .search-bar select,.search-bar input{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:10px 16px;font-family:inherit;font-size:14px;outline:none;}
+  .search-bar select:focus,.search-bar input:focus{border-color:var(--green);}
+  .search-bar select{flex:1;min-width:180px;}
+  .btn{background:var(--green);color:#000;border:none;border-radius:8px;padding:10px 24px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+  .btn:hover{opacity:0.85;transform:translateY(-1px);}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+  .loading{display:none;align-items:center;gap:12px;padding:40px;color:var(--text2);font-size:14px;}
+  .loading.show{display:flex;}
+  .spinner{width:20px;height:20px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .leads-grid{display:grid;gap:12px;}
+  .lead-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;transition:border-color 0.2s;}
+  .lead-card:hover{border-color:var(--border2);}
+  .lead-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:12px;}
+  .lead-name{font-size:16px;font-weight:600;}
+  .lead-segment{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:3px;}
+  .score-badge{display:flex;align-items:center;gap:6px;background:var(--bg3);border-radius:20px;padding:4px 12px;white-space:nowrap;flex-shrink:0;}
+  .score-dot{width:8px;height:8px;border-radius:50%;}
+  .score-hot .score-dot{background:var(--red);}
+  .score-warm .score-dot{background:var(--yellow);}
+  .score-cold .score-dot{background:var(--text3);}
+  .score-badge span{font-size:12px;font-weight:600;font-family:'DM Mono',monospace;}
+  .lead-problems{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+  .problem-tag{background:rgba(255,68,102,0.12);color:#ff8899;border-radius:4px;padding:3px 8px;font-size:11px;font-family:'DM Mono',monospace;}
+  .lead-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .ticket-est{font-size:13px;color:var(--text2);}
+  .ticket-est strong{color:var(--green);font-family:'DM Mono',monospace;}
+  .lead-actions{display:flex;gap:8px;}
+  .btn-icon{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text2);cursor:pointer;font-size:12px;transition:all 0.2s;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+  .btn-icon:hover{border-color:var(--border2);color:var(--text);}
+  .btn-save{background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);color:var(--green);}
+  .btn-save:hover{background:rgba(0,255,136,0.15);}
+  .empty-state{text-align:center;padding:80px 40px;color:var(--text3);}
+  .empty-state h3{font-size:16px;color:var(--text2);margin-bottom:8px;}
+  .empty-state p{font-size:14px;}
+  .funnel-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .funnel-col{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;min-height:300px;}
+  .funnel-col-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .funnel-col-title{font-size:13px;font-weight:600;}
+  .funnel-count{background:var(--bg3);border-radius:12px;padding:2px 8px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text2);}
+  .crm-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;}
+  .crm-card-name{font-size:13px;font-weight:600;margin-bottom:4px;}
+  .crm-card-seg{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;}
+  .crm-empty{color:var(--text3);font-size:12px;text-align:center;padding:20px 0;}
+  .flow-steps{display:flex;flex-direction:column;gap:0;max-width:600px;}
+  .flow-step{display:flex;gap:20px;position:relative;}
+  .flow-step:not(:last-child)::after{content:'';position:absolute;left:19px;top:48px;width:2px;height:calc(100% - 8px);background:var(--border2);}
+  .flow-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;z-index:1;}
+  .flow-body{padding:8px 0 32px;}
+  .flow-title{font-size:15px;font-weight:600;margin-bottom:4px;}
+  .flow-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+  .flow-delay{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:6px;}
+  .analysis-panel{max-width:700px;}
+  .analysis-select{display:flex;gap:12px;margin-bottom:24px;align-items:center;}
+  .analysis-select select{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:10px 16px;font-family:inherit;font-size:14px;outline:none;flex:1;}
+  .analysis-result{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;white-space:pre-wrap;font-size:14px;line-height:1.7;color:var(--text);display:none;font-family:'DM Mono',monospace;}
+  .analysis-result.show{display:block;}
+  .section-title{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:20px;font-family:'DM Mono',monospace;}
+  .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+  .stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+  .stat-label{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:6px;}
+  .stat-value{font-size:22px;font-weight:700;font-family:'DM Mono',monospace;}
+  .stat-green{color:var(--green);}.stat-yellow{color:var(--yellow);}.stat-purple{color:var(--purple);}
+  .error-msg{background:rgba(255,68,102,0.1);border:1px solid rgba(255,68,102,0.3);border-radius:8px;padding:14px 18px;font-size:13px;color:#ff8899;display:none;margin-bottom:16px;}
+  .error-msg.show{display:block;}
+  @media(max-width:700px){.funnel-cols{grid-template-columns:repeat(2,1fr);}.stats-bar{grid-template-columns:repeat(2,1fr);}header{padding:16px;}.tabs{padding:0 16px;}.tab-content{padding:20px 16px;}.tab{padding:12px 14px;font-size:12px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-halo"><div class="logo-inner">V</div></div>
+    <div>
+      <div class="logo-name">vante.</div>
+      <div class="logo-tag">Prospector de Leads IA</div>
+    </div>
+  </div>
+  <div class="badge-city">📍 Nova Mutum, MT</div>
+</header>
+
+<nav class="tabs">
+  <div class="tab active" onclick="showTab('prospectar',this)">🔍 Prospectar</div>
+  <div class="tab" onclick="showTab('crm',this)">📋 CRM</div>
+  <div class="tab" onclick="showTab('automacao',this)">⚡ Automação</div>
+  <div class="tab" onclick="showTab('analise',this)">🧠 Análise IA</div>
+</nav>
+
+<div id="tab-prospectar" class="tab-content active">
+  <div class="section-title">Descobrir Oportunidades</div>
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-label">Leads encontrados</div><div class="stat-value stat-green" id="stat-total">0</div></div>
+    <div class="stat-card"><div class="stat-label">Alta oportunidade</div><div class="stat-value stat-yellow" id="stat-hot">0</div></div>
+    <div class="stat-card"><div class="stat-label">Salvos no CRM</div><div class="stat-value stat-purple" id="stat-saved">0</div></div>
+  </div>
+  <div class="search-bar">
+    <select id="categoria">
+      <option value="restaurantes e lanchonetes">🍔 Restaurantes & Lanchonetes</option>
+      <option value="salões de beleza e barbearias">💈 Salões & Barbearias</option>
+      <option value="clínicas e consultórios médicos">🏥 Clínicas & Consultórios</option>
+      <option value="farmácias e drogarias">💊 Farmácias</option>
+      <option value="lojas de roupas e calçados">👗 Moda & Calçados</option>
+      <option value="oficinas mecânicas e autopeças">🔧 Oficinas & Autopeças</option>
+      <option value="academias e studios de pilates">🏋️ Academias & Pilates</option>
+      <option value="imobiliárias e corretoras">🏠 Imobiliárias</option>
+      <option value="contabilidades e escritórios de advocacia">📊 Contabilidades & Advocacia</option>
+      <option value="supermercados e mercearias">🛒 Supermercados</option>
+      <option value="hotéis e pousadas">🏨 Hotéis & Pousadas</option>
+      <option value="escolas e cursos profissionalizantes">📚 Escolas & Cursos</option>
+      <option value="petshops e clínicas veterinárias">🐾 Petshops & Vets</option>
+      <option value="móveis e decoração">🛋️ Móveis & Decoração</option>
+    </select>
+    <button class="btn" id="btnBuscar" onclick="buscarLeads()">Buscar com IA ✦</button>
+  </div>
+  <div class="error-msg" id="errorMsg"></div>
+  <div class="loading" id="loading"><div class="spinner"></div><span>Analisando mercado de Nova Mutum com IA...</span></div>
+  <div id="leads-container">
+    <div class="empty-state">
+      <h3>Selecione uma categoria e busque</h3>
+      <p>A IA identifica empresas de Nova Mutum sem site, branding fraco ou sem CRM</p>
+    </div>
+  </div>
+</div>
+
+<div id="tab-crm" class="tab-content">
+  <div class="section-title">Pipeline de Vendas</div>
+  <div class="funnel-cols">
+    <div class="funnel-col">
+      <div class="funnel-col-header"><span class="funnel-col-title">🔵 Novo Lead</span><span class="funnel-count" id="count-novo">0</span></div>
+      <div id="crm-novo"><div class="crm-empty">Salve leads da busca</div></div>
+    </div>
+    <div class="funnel-col">
+      <div class="funnel-col-header"><span class="funnel-col-title">🟡 Contactado</span><span class="funnel-count" id="count-contactado">0</span></div>
+      <div id="crm-contactado"><div class="crm-empty">—</div></div>
+    </div>
+    <div class="funnel-col">
+      <div class="funnel-col-header"><span class="funnel-col-title">🟠 Em Proposta</span><span class="funnel-count" id="count-proposta">0</span></div>
+      <div id="crm-proposta"><div class="crm-empty">—</div></div>
+    </div>
+    <div class="funnel-col">
+      <div class="funnel-col-header"><span class="funnel-col-title">🟢 Fechado</span><span class="funnel-count" id="count-fechado">0</span></div>
+      <div id="crm-fechado"><div class="crm-empty">—</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-automacao" class="tab-content">
+  <div class="section-title">Fluxo de Nurturing Automático</div>
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="flow-icon" style="background:rgba(0,255,136,0.15);color:var(--green)">📥</div>
+      <div class="flow-body">
+        <div class="flow-title">Captação do Lead</div>
+        <div class="flow-desc">Empresa identificada via prospecção ativa. Dados coletados: nome, segmento, contato, presença digital.</div>
+        <div class="flow-delay">GATILHO: Lead salvo no CRM</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:rgba(155,92,255,0.15);color:var(--purple)">📧</div>
+      <div class="flow-body">
+        <div class="flow-title">E-mail de Diagnóstico Gratuito</div>
+        <div class="flow-desc">E-mail automático oferecendo análise gratuita do posicionamento digital. Personalizado por segmento.</div>
+        <div class="flow-delay">⏱ D+0 — 30min após cadastro</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:rgba(0,255,136,0.1);color:#25d366">💬</div>
+      <div class="flow-body">
+        <div class="flow-title">WhatsApp de Abertura</div>
+        <div class="flow-desc">"Oi [Nome], vi o Instagram da [Empresa] e notei algumas oportunidades. Posso te enviar um diagnóstico rápido?"</div>
+        <div class="flow-delay">⏱ D+1 — Se não abriu o e-mail</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:rgba(255,204,0,0.15);color:var(--yellow)">🎯</div>
+      <div class="flow-body">
+        <div class="flow-title">Qualificação & Proposta</div>
+        <div class="flow-desc">Reunião de 20min. Apresentação do diagnóstico + proposta com pacote recomendado (branding, site, CRM ou combo).</div>
+        <div class="flow-delay">⏱ D+3 — Após resposta positiva</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-icon" style="background:rgba(0,255,136,0.15);color:var(--green)">🏆</div>
+      <div class="flow-body">
+        <div class="flow-title">Fechamento & Onboarding</div>
+        <div class="flow-desc">Contrato assinado. NPS enviado automaticamente após 30 dias. Gatilho de indicação ativado após 60 dias.</div>
+        <div class="flow-delay">⏱ D+7 a D+14 — Meta de ciclo</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-analise" class="tab-content">
+  <div class="section-title">Diagnóstico de Branding com IA</div>
+  <div class="analysis-panel">
+    <div class="analysis-select">
+      <select id="selectLead"><option value="">— Selecione um lead salvo no CRM —</option></select>
+      <button class="btn" onclick="analisarLead()">Analisar ✦</button>
+    </div>
+    <div class="loading" id="loading-analise"><div class="spinner"></div><span>Gerando diagnóstico completo...</span></div>
+    <div class="analysis-result" id="analysis-result"></div>
+  </div>
+</div>
+
+<script>
+const API = 'https://api.anthropic.com/v1/messages';
+const MODEL = 'claude-sonnet-4-20250514';
+let crmLeads = {novo:[],contactado:[],proposta:[],fechado:[]};
+let allLeads = [];
+let savedCount = 0;
+
+function showTab(name, el) {
+  document.querySelectorAll('.tab-content').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(e => e.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+async function callClaude(userMsg, sysMsg) {
+  const r = await fetch(API, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 1000,
+      system: sysMsg,
+      messages: [{role:'user', content: userMsg}]
+    })
+  });
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    throw new Error(e.error?.message || 'Erro ' + r.status);
+  }
+  const d = await r.json();
+  return d.content[0].text;
+}
+
+function safeParseJSON(text) {
+  // Remove markdown fences
+  let s = text.replace(/```json\s*/gi,'').replace(/```\s*/gi,'').trim();
+  
+  // Try direct parse first
+  try { return JSON.parse(s); } catch(e) {}
+  
+  // Extract array between first [ and last ]
+  const start = s.indexOf('[');
+  const end = s.lastIndexOf(']');
+  if (start !== -1 && end !== -1 && end > start) {
+    const arr = s.slice(start, end + 1);
+    try { return JSON.parse(arr); } catch(e) {}
+    
+    // Try to fix common issues: trailing commas, unescaped chars
+    const fixed = arr
+      .replace(/,\s*([}\]])/g, '$1')   // trailing commas
+      .replace(/[\u0000-\u001F\u007F]/g, ' '); // control chars
+    try { return JSON.parse(fixed); } catch(e) {}
+    
+    // Last resort: extract individual objects with regex
+    const objects = [];
+    const objRegex = /\{[^{}]*(?:\{[^{}]*\}[^{}]*)?\}/g;
+    let match;
+    while ((match = objRegex.exec(arr)) !== null) {
+      try {
+        const obj = JSON.parse(match[0]);
+        if (obj.nome) objects.push(obj);
+      } catch(e) {}
+    }
+    if (objects.length > 0) return objects;
+  }
+  
+  throw new Error('Não foi possível interpretar a resposta da IA. Tente novamente.');
+}
+
+async function buscarLeads() {
+  const categoria = document.getElementById('categoria').value;
+  const btn = document.getElementById('btnBuscar');
+  const loading = document.getElementById('loading');
+  const errorMsg = document.getElementById('errorMsg');
+
+  btn.disabled = true;
+  loading.classList.add('show');
+  errorMsg.classList.remove('show');
+  document.getElementById('leads-container').innerHTML = '';
+
+  try {
+    const sys = 'Voce e um especialista em prospeccao de marketing para PMEs do interior do Brasil. Responda SOMENTE com JSON valido. Nenhum texto antes ou depois. Nenhum markdown.';
+
+    const prompt = `Gere exatamente 8 empresas ficticias do segmento "${categoria}" em Nova Mutum, MT.
+
+RETORNE APENAS O ARRAY JSON ABAIXO, sem nenhum texto extra:
+
+[
+{"nome":"Nome Empresa 1","segmento":"subsegmento","problemas":["sem site","logo generica"],"score":"hot","ticket":"R$ 2.500","instagram":"instagram.com/empresa1nm","descricao":"Frase curta da oportunidade"},
+{"nome":"Nome Empresa 2","segmento":"subsegmento","problemas":["sem CRM","fotos ruins"],"score":"warm","ticket":"R$ 1.800","instagram":"instagram.com/empresa2nm","descricao":"Frase curta da oportunidade"}
+]
+
+Regras OBRIGATORIAS:
+- score deve ser exatamente: hot, warm ou cold
+- problemas: array com 2 a 3 strings curtas, SEM apostrofes ou aspas dentro
+- descricao: frase curta SEM aspas dentro do texto
+- ticket formato: R$ X.XXX
+- Gere 3 hot, 3 warm, 2 cold
+- NENHUM caractere especial ou acento nos valores de instagram`;
+
+    const raw = await callClaude(prompt, sys);
+    const leads = safeParseJSON(raw);
+
+    allLeads = leads;
+    renderLeads(leads);
+    document.getElementById('stat-total').textContent = leads.length;
+    document.getElementById('stat-hot').textContent = leads.filter(l => l.score === 'hot').length;
+
+  } catch(err) {
+    errorMsg.textContent = '⚠️ ' + err.message;
+    errorMsg.classList.add('show');
+    document.getElementById('leads-container').innerHTML = `<div class="empty-state"><h3>Tente buscar novamente</h3><p>${err.message}</p></div>`;
+  } finally {
+    btn.disabled = false;
+    loading.classList.remove('show');
+  }
+}
+
+function renderLeads(leads) {
+  const container = document.getElementById('leads-container');
+  if (!leads.length) { container.innerHTML = '<div class="empty-state"><h3>Nenhum resultado</h3></div>'; return; }
+
+  container.innerHTML = '<div class="leads-grid">' + leads.map((lead, i) => {
+    const scoreLabel = lead.score === 'hot' ? '🔥 Quente' : lead.score === 'warm' ? '⚡ Morno' : '❄️ Frio';
+    const probs = (lead.problemas || []).map(p => `<span class="problem-tag">${p}</span>`).join('');
+    const ig = lead.instagram || 'instagram.com';
+    const maps = `https://maps.google.com/?q=${encodeURIComponent((lead.nome||'')+ ' Nova Mutum MT')}`;
+    return `
+    <div class="lead-card">
+      <div class="lead-header">
+        <div><div class="lead-name">${lead.nome||'—'}</div><div class="lead-segment">${lead.segmento||''}</div></div>
+        <div class="score-badge score-${lead.score||'cold'}"><div class="score-dot"></div><span>${scoreLabel}</span></div>
+      </div>
+      <div class="lead-problems">${probs}</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px;">${lead.descricao||''}</div>
+      <div class="lead-footer">
+        <div class="ticket-est">Ticket estimado: <strong>${lead.ticket||'—'}</strong></div>
+        <div class="lead-actions">
+          <a href="https://${ig}" target="_blank" class="btn-icon">📸 Instagram</a>
+          <a href="${maps}" target="_blank" class="btn-icon">📍 Maps</a>
+          <button class="btn-icon btn-save" id="save-${i}" onclick="salvarCRM(${i})">+ CRM</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function salvarCRM(idx) {
+  const lead = allLeads[idx];
+  if (!lead) return;
+  crmLeads.novo.push({...lead});
+  savedCount++;
+  document.getElementById('stat-saved').textContent = savedCount;
+  const btn = document.getElementById(`save-${idx}`);
+  if (btn) { btn.textContent = '✓ Salvo'; btn.disabled = true; btn.style.opacity = '0.5'; }
+  updateCRM();
+  updateSelectAnalise();
+}
+
+function updateCRM() {
+  ['novo','contactado','proposta','fechado'].forEach(stage => {
+    const el = document.getElementById(`crm-${stage}`);
+    const count = document.getElementById(`count-${stage}`);
+    count.textContent = crmLeads[stage].length;
+    if (!crmLeads[stage].length) { el.innerHTML = '<div class="crm-empty">—</div>'; return; }
+    const nextMap = {novo:'contactado',contactado:'proposta',proposta:'fechado'};
+    const labelMap = {contactado:'→ Contactado',proposta:'→ Proposta',fechado:'→ Fechar'};
+    el.innerHTML = crmLeads[stage].map((lead, i) => {
+      const next = nextMap[stage];
+      const btn = next ? `<button class="btn-icon" style="font-size:11px" onclick="moverCRM('${stage}',${i},'${next}')">${labelMap[next]}</button>` : '<span style="color:var(--green);font-size:11px;">✓ Cliente</span>';
+      return `<div class="crm-card"><div class="crm-card-name">${lead.nome}</div><div class="crm-card-seg">${lead.segmento}</div><div style="margin-top:8px">${btn}</div></div>`;
+    }).join('');
+  });
+}
+
+function moverCRM(from, idx, to) {
+  const lead = crmLeads[from].splice(idx, 1)[0];
+  crmLeads[to].push(lead);
+  updateCRM();
+  updateSelectAnalise();
+}
+
+function updateSelectAnalise() {
+  const sel = document.getElementById('selectLead');
+  const all = [...crmLeads.novo,...crmLeads.contactado,...crmLeads.proposta,...crmLeads.fechado];
+  sel._leads = all;
+  sel.innerHTML = '<option value="">— Selecione um lead salvo no CRM —</option>' +
+    all.map((l,i) => `<option value="${i}">${l.nome} (${l.segmento})</option>`).join('');
+}
+
+async function analisarLead() {
+  const sel = document.getElementById('selectLead');
+  const idx = sel.value;
+  if (idx === '') { alert('Selecione um lead primeiro'); return; }
+  const lead = (sel._leads || [])[idx];
+  if (!lead) return;
+
+  const loading = document.getElementById('loading-analise');
+  const result = document.getElementById('analysis-result');
+  loading.classList.add('show');
+  result.classList.remove('show');
+
+  try {
+    const sys = 'Voce e consultor senior de marketing digital especializado em PMEs do interior do Brasil. Seja direto e pratico.';
+    const prompt = `Faca um diagnostico de branding para a empresa abaixo como relatorio profissional da agencia Vante Group.
+
+Empresa: ${lead.nome}
+Segmento: ${lead.segmento}
+Problemas: ${(lead.problemas||[]).join(', ')}
+Cidade: Nova Mutum, MT
+
+Estruture em 5 topicos:
+1. DIAGNOSTICO ATUAL
+2. OPORTUNIDADES
+3. SOLUCAO VANTE (pacotes recomendados)
+4. ROI ESTIMADO (6 meses)
+5. PROXIMOS PASSOS
+
+Maximo 250 palavras. Seja especifico para o segmento e mercado de interior.`;
+
+    const text = await callClaude(prompt, sys);
+    result.textContent = text;
+    result.classList.add('show');
+  } catch(err) {
+    result.textContent = '⚠️ Erro: ' + err.message;
+    result.classList.add('show');
+  } finally {
+    loading.classList.remove('show');
+  }
+}
+</script>
+</body>
+</html>
